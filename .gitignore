@@ -25,3 +25,6 @@ build/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated C++ test artifacts
+testdata/generated/

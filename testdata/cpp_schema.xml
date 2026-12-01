@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<result>
+	<enum name="TestConst" comment="constants">
+		<member name="NAME_LEN" type="32" comment="name"/>
+		<member name="STR_CAP" type="65537" comment="capacity for max and overflow strings"/>
+		<member name="ARR_LEN" type="8" comment="array"/>
+	</enum>
+	<enum name="TestMsgID" comment="ids">
+		<member name="TEST_CASE_A" type="1" comment="a"/>
+		<member name="TEST_CASE_B" type="2" comment="b"/>
+	</enum>
+	<struct name="AllScalars" comment="all numeric types">
+		<member name="I8" type="int8_t" comment="i8" tag="1"/>
+		<member name="U8" type="uint8_t" comment="u8" tag="2"/>
+		<member name="I16" type="int16_t" comment="i16" tag="3"/>
+		<member name="U16" type="uint16_t" comment="u16" tag="4"/>
+		<member name="I32" type="int32_t" comment="i32" tag="5"/>
+		<member name="U32" type="uint32_t" comment="u32" tag="6"/>
+		<member name="I64" type="int64_t" comment="i64" tag="7"/>
+		<member name="U64" type="uint64_t" comment="u64" tag="8"/>
+		<member name="F32" type="float" comment="f32" tag="9"/>
+		<member name="F64" type="double" comment="f64" tag="10"/>
+	</struct>
+	<struct name="WithString" comment="string field">
+		<member name="Name" type="char" length="NAME_LEN" comment="name" tag="1"/>
+		<member name="Val" type="uint32_t" comment="val" tag="2"/>
+	</struct>
+	<struct name="Inner" comment="inner">
+		<member name="X" type="uint32_t" comment="x" tag="1"/>
+	</struct>
+	<struct name="Outer" comment="outer">
+		<member name="Inner" type="Inner" comment="inner" tag="1"/>
+		<member name="Y" type="uint32_t" comment="y" tag="2"/>
+	</struct>
+	<struct name="CaseA" comment="a">
+		<member name="A" type="uint32_t" comment="a" tag="1"/>
+	</struct>
+	<struct name="CaseB" comment="b">
+		<member name="B" type="uint32_t" comment="b" tag="1"/>
+	</struct>
+	<struct name="MsgPara" type="union" comment="union">
+		<member name="CaseA" type="CaseA" ref="TEST_CASE_A" comment="a"/>
+		<member name="CaseB" type="CaseB" ref="TEST_CASE_B" comment="b"/>
+	</struct>
+	<struct name="WithArray" comment="array">
+		<member name="Items" type="uint32_t" length="ARR_LEN" ref="ItemNum" comment="items" tag="1"/>
+	</struct>
+	<struct name="BigStr" comment="large string">
+		<member name="Data" type="char" length="STR_CAP" comment="data" tag="1"/>
+	</struct>
+	<struct name="NestedBig" comment="wraps a large string">
+		<member name="Inner" type="BigStr" comment="inner" tag="1"/>
+	</struct>
+</result>
