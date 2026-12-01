@@ -76,6 +76,7 @@ struct AccInfo
 			UNMARSHAL_NORMAL(2, m_diamond);
 		}
 
+		(void)ok;
 		return 0;
 	}
 };
@@ -155,6 +156,7 @@ struct FriendInfo
 			}
 		}
 
+		(void)ok;
 		return 0;
 	}
 };
@@ -200,6 +202,7 @@ struct ItemInfo
 			UNMARSHAL_NORMAL(1, m_Id);
 		}
 
+		(void)ok;
 		return 0;
 	}
 };
@@ -348,6 +351,7 @@ struct RoleInfo
 			}
 		}
 
+		(void)ok;
 		return 0;
 	}
 };
@@ -400,6 +404,7 @@ struct CSReqLogin
 			UNMARSHAL_STRING(2, m_Pwd, PWD_LEN);
 		}
 
+		(void)ok;
 		return 0;
 	}
 };
@@ -486,6 +491,7 @@ struct SCResLogin
 			}
 		}
 
+		(void)ok;
 		return 0;
 	}
 };
@@ -538,6 +544,7 @@ struct NetMsgHead
 			UNMARSHAL_NORMAL(2, m_Index);
 		}
 
+		(void)ok;
 		return 0;
 	}
 };
@@ -591,22 +598,43 @@ struct NetMsgPara
 	int32_t Unmarshal(const char * buffer, int32_t size)
 	{
 		bool ok = false;
+		int32_t typ = 0;
 
 		// type
-		UNMARSHAL_NORMAL(1, m_Type);
+		UNMARSHAL_NORMAL(1, typ);
+		if (!ok)
+		{
+			return -1;
+		}
 
-		switch (m_Type)
+		switch (typ)
 		{
 		// 请求登录
 		case CS_REQ_LOGIN:
 		{
-			UNMARSHAL_STRUCT(2, m_CSReqLogin);
+			CSReqLogin tmp;
+			tmp.Clear();
+			UNMARSHAL_STRUCT(2, tmp);
+			if (!ok)
+			{
+				return -1;
+			}
+			m_CSReqLogin = tmp;
+			m_Type = typ;
 		}
 		break;
 		// 返回登录
 		case SC_RES_LOGIN:
 		{
-			UNMARSHAL_STRUCT(2, m_SCResLogin);
+			SCResLogin tmp;
+			tmp.Clear();
+			UNMARSHAL_STRUCT(2, tmp);
+			if (!ok)
+			{
+				return -1;
+			}
+			m_SCResLogin = tmp;
+			m_Type = typ;
 		}
 		break;
 		default:
@@ -664,6 +692,7 @@ struct NetMsg
 			UNMARSHAL_STRUCT(2, m_NetMsgPara);
 		}
 
+		(void)ok;
 		return 0;
 	}
 };

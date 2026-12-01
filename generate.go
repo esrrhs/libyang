@@ -210,7 +210,7 @@ func genNormalStruct(b *strings.Builder, st Struct) {
 			fmt.Fprintf(b, "\t\t\tUNMARSHAL_STRUCT(%s, m_%s);\n", m.Tag, m.Name)
 		}
 	}
-	b.WriteString("\t\t}\n\n\t\treturn 0;\n\t}\n};\n\n")
+	b.WriteString("\t\t}\n\n\t\t(void)ok;\n\t\treturn 0;\n\t}\n};\n\n")
 }
 
 func genUnionStruct(b *strings.Builder, st Struct) {
@@ -228,9 +228,9 @@ func genUnionStruct(b *strings.Builder, st Struct) {
 	}
 	b.WriteString("\t\tdefault:\n\t\t\treturn -1;\n\t\t}\n\t\treturn ret;\n\t}\n\n")
 
-	b.WriteString("\tint32_t Unmarshal(const char * buffer, int32_t size)\n\t{\n\t\tbool ok = false;\n\n\t\t// type\n\t\tUNMARSHAL_NORMAL(1, m_Type);\n\n\t\tswitch (m_Type)\n\t\t{\n")
+	b.WriteString("\tint32_t Unmarshal(const char * buffer, int32_t size)\n\t{\n\t\tbool ok = false;\n\t\tint32_t typ = 0;\n\n\t\t// type\n\t\tUNMARSHAL_NORMAL(1, typ);\n\t\tif (!ok)\n\t\t{\n\t\t\treturn -1;\n\t\t}\n\n\t\tswitch (typ)\n\t\t{\n")
 	for _, m := range st.Members {
-		fmt.Fprintf(b, "\t\t// %s\n\t\tcase %s:\n\t\t{\n\t\t\tUNMARSHAL_STRUCT(2, m_%s);\n\t\t}\n\t\tbreak;\n", m.Comment, m.Ref, m.Name)
+		fmt.Fprintf(b, "\t\t// %s\n\t\tcase %s:\n\t\t{\n\t\t\t%s tmp;\n\t\t\ttmp.Clear();\n\t\t\tUNMARSHAL_STRUCT(2, tmp);\n\t\t\tif (!ok)\n\t\t\t{\n\t\t\t\treturn -1;\n\t\t\t}\n\t\t\tm_%s = tmp;\n\t\t\tm_Type = typ;\n\t\t}\n\t\tbreak;\n", m.Comment, m.Ref, m.Type, m.Name)
 	}
 	b.WriteString("\t\tdefault:\n\t\t\treturn -1;\n\t\t}\n\t\treturn 0;\n\t}\n};\n\n")
 }
@@ -245,6 +245,9 @@ func GenerateFile(xmlPath, outPath string) error {
 
 	schema, err := ParseSchemaXML(f)
 	if err != nil {
+		return err
+	}
+	if err := ValidateSchema(schema); err != nil {
 		return err
 	}
 
