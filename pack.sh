@@ -5,7 +5,7 @@ NAME="libyang"
 export GO111MODULE=on
 export CGO_ENABLED=0
 
-DATA_FILES=("yang.h" "sample.xml" "README.md" "LICENSE")
+DATA_FILES=("yang.h" "sample.xml" "README.md" "README_CN.md" "CHANGELOG.md" "LICENSE")
 
 build_list=$(go tool dist list)
 
