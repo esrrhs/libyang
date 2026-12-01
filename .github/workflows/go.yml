@@ -1,4 +1,4 @@
-# Build and unit-test the Go project.
+# Build and test the Go generator and the C++ runtime.
 name: Go
 
 on:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -24,15 +24,11 @@ jobs:
       - name: Build
         run: go build -v ./...
 
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-
       - name: Unit test
         run: go test -race -count=1 -v ./...
+
+      - name: Install C++ compiler
+        run: sudo apt-get update && sudo apt-get install -y g++
+
+      - name: C++ runtime tests
+        run: chmod +x run_cpp_tests.sh && ./run_cpp_tests.sh
